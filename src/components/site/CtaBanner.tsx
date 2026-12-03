@@ -1,3 +1,4 @@
+
 import { clinic } from "@/content/clinic"
 
 import { ArrowLeft, ToothOutline } from "./icons"
@@ -14,7 +15,7 @@ export function CtaBanner() {
         height={1100}
         loading="lazy"
         decoding="async"
-        className="pointer-events-none absolute bottom-0 -left-24 -z-10 h-[105%] w-[52%] max-w-none object-cover opacity-70 mix-blend-screen [mask-image:linear-gradient(to_right,black_65%,transparent_95%)] sm:-left-10"
+       className="pointer-events-none absolute bottom-0 -left-24 -z-10 h-[105%] w-[52%] max-w-none object-cover opacity-70 mix-blend-screen [mask-image:linear-gradient(to_right,black_65%,transparent_95%)] max-sm:-left-16 max-sm:h-[85%] max-sm:w-[75%] sm:-left-10"
       />
 
       <div className="shell relative py-24 sm:py-28 lg:py-36">
