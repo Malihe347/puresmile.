@@ -2,8 +2,12 @@
 import { useEffect, useRef } from "react"
 import { clinic } from "@/content/clinic"
 
-const EASE = 0.25
+/** Smoothing time constant (ms). Equals the old 0.25-per-frame ease at 60 Hz,
+ *  but stays identical on 90/120/144 Hz displays. */
+const EASE_TAU = 58
 const SEEK_THRESHOLD = 1 / 48
+/** If a browser never fires "seeked", stop waiting after this long. */
+const SEEK_TIMEOUT = 300
 
 export function Hero() {
   const sectionRef = useRef<HTMLElement>(null)
@@ -21,10 +25,43 @@ export function Hero() {
     let frame = 0
     let running = false
     let seekPending = false
+    let seekTimer = 0
+    let primeTimer = 0
+    let priming = false
+    let last = 0
 
     video.pause()
 
-    const render = () => {
+    // iOS Safari / Samsung Internet (e.g. Low Power Mode) can leave a paused,
+    // muted video without decoded data. Only when that is the case, a muted
+    // play()->pause() starts decoding. The render loop then re-seeks to the
+    // frame that matches the current scroll position.
+    const prime = () => {
+      if (priming || video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) {
+        return
+      }
+
+      priming = true
+
+      video
+        .play()
+        .then(() => video.pause())
+        .catch(() => {})
+        .finally(() => {
+          priming = false
+          start()
+        })
+    }
+
+    const schedulePrime = () => {
+      window.clearTimeout(primeTimer)
+      primeTimer = window.setTimeout(prime, 600)
+    }
+
+    const render = (now: number) => {
+      const dt = last ? Math.min(64, now - last) : 1000 / 60
+      last = now
+
       const duration = video.duration
 
       if (
@@ -36,9 +73,10 @@ export function Hero() {
 
         current += Math.abs(delta) < 0.001
           ? delta
-          : delta * EASE
+          : delta * (1 - Math.exp(-dt / EASE_TAU))
 
-        const time = current * Math.max(0, duration - 0.05)
+        // Stop half a frame before the end so the last frame is shown.
+        const time = current * Math.max(0, duration - 1 / 48)
 
         if (
           !seekPending &&
@@ -49,6 +87,11 @@ export function Hero() {
 
           try {
             video.currentTime = time
+
+            seekTimer = window.setTimeout(() => {
+              seekPending = false
+              start()
+            }, SEEK_TIMEOUT)
           } catch {
             seekPending = false
           }
@@ -66,6 +109,7 @@ export function Hero() {
       if (running) return
 
       running = true
+      last = 0
       frame = requestAnimationFrame(render)
     }
 
@@ -82,20 +126,31 @@ export function Hero() {
 
     const onSeeked = () => {
       seekPending = false
+      window.clearTimeout(seekTimer)
       start()
     }
 
     window.addEventListener("scroll", sync, { passive: true })
     window.addEventListener("resize", sync)
 
+    video.addEventListener("loadedmetadata", schedulePrime)
     video.addEventListener("loadedmetadata", sync)
     video.addEventListener("loadeddata", sync)
     video.addEventListener("canplay", sync)
     video.addEventListener("seeked", onSeeked)
 
+    window.addEventListener("touchstart", prime, { once: true, passive: true })
+    window.addEventListener("pointerdown", prime, { once: true, passive: true })
+
     sync()
+    if (video.readyState >= HTMLMediaElement.HAVE_METADATA) schedulePrime()
 
     return () => {
+      window.removeEventListener("touchstart", prime)
+      window.removeEventListener("pointerdown", prime)
+      video.removeEventListener("loadedmetadata", schedulePrime)
+      window.clearTimeout(seekTimer)
+      window.clearTimeout(primeTimer)
       cancelAnimationFrame(frame)
 
       window.removeEventListener("scroll", sync)
