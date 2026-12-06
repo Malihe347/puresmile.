@@ -3,6 +3,7 @@ import { cva } from "class-variance-authority"
 
 import { cn } from "@/lib/utils"
 import { ChevronDownIcon } from "lucide-react"
+/* eslint-disable react-refresh/only-export-components */
 
 function NavigationMenu({
   align = "start",
