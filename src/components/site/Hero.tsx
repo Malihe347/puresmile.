@@ -5,7 +5,8 @@ import { clinic } from "@/content/clinic"
 /** Smoothing time constant (ms). Equals the old 0.25-per-frame ease at 60 Hz,
  *  but stays identical on 90/120/144 Hz displays. */
 const EASE_TAU = 58
-const SEEK_THRESHOLD = 1 / 48
+const SEEK_THRESHOLD = 1 / 24
+const SEEK_INTERVAL = 1000 / 24
 /** If a browser never fires "seeked", stop waiting after this long. */
 const SEEK_TIMEOUT = 300
 
@@ -29,6 +30,7 @@ export function Hero() {
     let primeTimer = 0
     let priming = false
     let last = 0
+    let lastSeekAt = 0
 
     video.pause()
 
@@ -46,7 +48,10 @@ export function Hero() {
       video
         .play()
         .then(() => video.pause())
-        .catch(() => {})
+        .catch((error: unknown) => {
+          if (error instanceof DOMException && error.name === "NotAllowedError") return
+          console.error("Unable to prime the hero video.", error)
+        })
         .finally(() => {
           priming = false
           start()
@@ -81,19 +86,22 @@ export function Hero() {
         if (
           !seekPending &&
           !video.seeking &&
-          Math.abs(video.currentTime - time) > SEEK_THRESHOLD
+          now - lastSeekAt >= SEEK_INTERVAL &&
+          Math.abs(video.currentTime - time) >= SEEK_THRESHOLD
         ) {
           seekPending = true
 
           try {
             video.currentTime = time
+            lastSeekAt = now
 
             seekTimer = window.setTimeout(() => {
               seekPending = false
               start()
             }, SEEK_TIMEOUT)
-          } catch {
+          } catch (error) {
             seekPending = false
+            console.error("Unable to seek the hero video.", error)
           }
         }
       }
@@ -178,7 +186,7 @@ export function Hero() {
         <video
           ref={videoRef}
           src="/videos/hero.mp4"
-          poster="/images/hero-poster.jpg"
+          poster="/images/hero-poster-1280.webp"
           muted
           playsInline
           preload="auto"

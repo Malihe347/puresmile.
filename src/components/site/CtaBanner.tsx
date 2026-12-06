@@ -2,20 +2,23 @@
 import { clinic } from "@/content/clinic"
 
 import { ArrowLeft, ToothOutline } from "./icons"
+import { ResponsiveImage } from "./ResponsiveImage"
 
 export function CtaBanner() {
   return (
     <section id="about" className="relative isolate overflow-hidden bg-ink text-white">
       <div className="absolute inset-0 -z-20 bg-[radial-gradient(120%_120%_at_15%_0%,#2f342e_0%,#1a1c1a_10%,#121412_100%)]" />
-      <img
+      <ResponsiveImage
         src="/images/dentist.jpg"
         alt=""
         aria-hidden
         width={1100}
         height={1100}
+        sizes="(max-width: 639px) 75vw, 52vw"
         loading="lazy"
         decoding="async"
-       className="pointer-events-none absolute bottom-0 -left-24 -z-10 h-[105%] w-[52%] max-w-none object-cover opacity-70 mix-blend-screen [mask-image:linear-gradient(to_right,black_65%,transparent_95%)] max-sm:-left-16 max-sm:h-[85%] max-sm:w-[75%] sm:-left-10"
+        pictureClassName="pointer-events-none absolute bottom-0 -left-24 -z-10 h-[105%] w-[52%] max-w-none max-sm:-left-16 max-sm:h-[85%] max-sm:w-[75%] sm:-left-10"
+        className="absolute inset-0 h-full w-full object-cover opacity-70 mix-blend-screen [mask-image:linear-gradient(to_right,black_65%,transparent_95%)]"
       />
 
       <div className="shell relative py-24 sm:py-28 lg:py-36">

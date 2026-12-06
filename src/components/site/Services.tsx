@@ -2,6 +2,7 @@ import type { ServiceIcon } from "@/content/clinic"
 import { services } from "@/content/clinic"
 
 import { BracesIcon, CosmeticIcon, ImplantIcon, ToothOutline } from "./icons"
+import { ResponsiveImage } from "./ResponsiveImage"
 
 const icons: Record<ServiceIcon, typeof ToothOutline> = {
   tooth: ToothOutline,
@@ -16,15 +17,17 @@ export function Services() {
       id="services"
       className="relative isolate overflow-hidden bg-cream py-24 sm:py-28 lg:py-32"
     >
-      <img
+      <ResponsiveImage
         src="/images/leaves.jpg"
         alt=""
         aria-hidden
         width={1100}
         height={1100}
+        sizes="100vw"
         loading="lazy"
         decoding="async"
-        className="pointer-events-none absolute inset-0 -z-10 h-full w-full object-cover opacity-[0.26] mix-blend-multiply [mask-image:linear-gradient(to_bottom,transparent,black_14%,black_86%,transparent)]"
+        pictureClassName="pointer-events-none absolute inset-0 -z-10 h-full w-full"
+        className="absolute inset-0 h-full w-full object-cover opacity-[0.26] mix-blend-multiply [mask-image:linear-gradient(to_bottom,transparent,black_14%,black_86%,transparent)]"
       />
 
       <div className="shell relative">
