@@ -17,7 +17,7 @@ export function CtaBanner() {
         sizes="(max-width: 639px) 75vw, 52vw"
         loading="lazy"
         decoding="async"
-        pictureClassName="pointer-events-none absolute bottom-0 -left-24 -z-10 h-[105%] w-[52%] max-w-none max-sm:-left-16 max-sm:h-[85%] max-sm:w-[75%] sm:-left-10"
+        pictureClassName="pointer-events-none absolute bottom-0 -left-24 -z-10 h-[105%] w-[52%] max-w-none max-sm:-left-16 max-sm:h-[85%] max-sm:w-[75%] max-sm:[clip-path:inset(2px_0_0_0)] sm:-left-10"
         className="absolute inset-0 h-full w-full object-cover opacity-70 mix-blend-screen [mask-image:linear-gradient(to_right,black_65%,transparent_95%)]"
       />
 
